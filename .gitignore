@@ -1,0 +1,15 @@
+# Entorno virtual
+.venv/
+
+# Credenciales (para la v4 con PostgreSQL)
+.env
+
+# Archivos que genera Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# PyCharm
+.idea/
