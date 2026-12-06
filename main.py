@@ -4,14 +4,14 @@ from datetime import date
 from random import choice
 
 import questionary
-from questionary import Style
+from questionary import Style, Choice
 import string
 
 estilo_menu = Style([("selected", "noreverse"), ("highlighted", "reverse")])
 
 # Listas y variables
 hoy = date.today().strftime("%d/%m/%y")
-gastos = {"AB2": ['06/12/26', 1231231, 'Mercado', 'asdas']}
+gastos = {"AB2": ['06/12/26', 17400, 'Mercado', 'Carne']}
 categorias = ["Sin Especificar", "Mercado", "Salud", "Deporte", "Entretenimiento",
               "Otros"]  # Que "Sin especificar" sea default depende de que este primero en la lista.
 contador_id = 0  # Contador autoincrement para el ID
@@ -66,7 +66,9 @@ while True:
     eleccion_menu = questionary.select("Seleccione una opción par continuar",
                                        choices=menu,
                                        qmark="",
-                                       erase_when_done=True, ).ask()
+                                       instruction="(Utilizá las flechas)",
+                                       erase_when_done=True,
+                                       style=estilo_menu, ).ask()
     if eleccion_menu == "4. Salir.":
         break
     elif eleccion_menu == "1. Ver Gastos.":
@@ -86,6 +88,25 @@ while True:
         contador_id = registro_gastos(monto_de_gasto, cat_elegida, detalle_de_gasto, contador_id)
     elif eleccion_menu == "3. Borrar Gasto.":
         if gastos == {}:
-            print("No hay gasto")
+            print("No hay gastos")
+            continue
+        lista_borrar = []
+        for id_gasto in gastos:
+            registro_gasto = (f"{id_gasto:<6} {gastos[id_gasto][0]:<12}{gastos[id_gasto][1]:>10,}   {gastos[id_gasto][2]:<18}{gastos[id_gasto][3]:<20}")  #Almaceno en la variable "registro_gasto" la fila que el usuario va a ver en la lista.
+            lista_borrar.append(Choice(title=registro_gasto, value=id_gasto))
+        lista_borrar.append(Choice(title="Regresar al menu principal", value=False))
+        id_elegido = questionary.select(
+            "-" * 21 + " Tabla de Gastos " + "-" * 21 + "\n"
+            + f"{'ID':<6}{'Fecha':<12}{'Gasto':>10}   {'Categoria':<18}{'Detalle':<20}\n"
+            + "Seleccione el gasto a borrar",
+            choices=lista_borrar, qmark="", instruction="(Utilizá las flechas)", erase_when_done=True, style=estilo_menu).ask()
+        if id_elegido == False:
+            continue
+        eliminar_transaccion = questionary.confirm("Estas seguro que desea elminar",qmark="",instruction="(Utiliza Y para si y N para no)",style=estilo_menu,default=False,).ask()
+        if eliminar_transaccion:
+            del gastos[id_elegido]
+            print(f"El gasto con ID: {id_elegido} fue eliminado")
+
+
 
 
