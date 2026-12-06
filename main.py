@@ -1,6 +1,7 @@
 # Main Expense Tracker.
 import random
 from datetime import date
+from operator import add
 
 import questionary
 from questionary import Style, Choice
@@ -12,7 +13,18 @@ estilo_menu = Style([("selected", "noreverse"), ("highlighted", "reverse")])
 
 # Listas y variables
 hoy = date.today().strftime("%d/%m/%y")
-gastos = {"AB2": ['06/12/26', 17400, 'Mercado', 'Carne']}
+gastos = {"AB2": ['06/12/26', 17400, 'Mercado', 'Carne'],
+          # Gastos de prueba (borrar antes de la versión final)
+          "BK101": ['01/12/26', 8500, 'Mercado', 'Verdulería'],
+          "BT102": ['03/12/26', 12300, 'Mercado', 'Supermercado'],
+          "CM103": ['02/12/26', 6200, 'Salud', 'Farmacia'],
+          "CR104": ['04/12/26', 15000, 'Salud', 'Consulta médica'],
+          "DF105": ['01/12/26', 25000, 'Deporte', 'Cuota gimnasio'],
+          "DW106": ['05/12/26', 4800, 'Deporte', 'Botella y toalla'],
+          "EP107": ['03/12/26', 9000, 'Entretenimiento', 'Cine'],
+          "ES108": ['05/12/26', 6500, 'Entretenimiento', 'Streaming'],
+          "FH109": ['02/12/26', 3200, 'Otros', 'Regalo'],
+          "AZ110": ['04/12/26', 1500, 'Sin Especificar', 'Varios']}
 categorias = ["Sin Especificar", "Mercado", "Salud", "Deporte", "Entretenimiento",
               "Otros"]  # Que "Sin especificar" sea default depende de que esté primero en la lista.
 contador_id = 0  # Contador autoincrement para el ID
@@ -32,6 +44,19 @@ def ver_gastos(lista_gastos):  # Función de ver gastos
         total_gasto += lista_gastos[gasto][1]
     print("-" * 60)
     print(f"{"Total Gastado: $":<0}{total_gasto:>7,}")
+
+def ver_gastos_categorias(lista_gastos):
+    gastos_categorias = {}
+    total_gastado = 0
+    for gasto in lista_gastos:
+        categoria = lista_gastos[gasto][2]
+        monto = lista_gastos[gasto][1]
+        total_gastado += monto
+        if categoria in gastos_categorias:
+            gastos_categorias[categoria] += monto
+        else:
+            gastos_categorias[categoria] = monto
+
 
 
 # 2. Registrar gasto
@@ -80,7 +105,7 @@ def pantalla_registrar(contador):
         contador = registro_gastos(monto_de_gasto, cat_elegida, detalle_de_gasto, contador)
         os.system("clear")
         print("Gasto registrado correctamente")
-        time.sleep(3)
+        time.sleep(2)
     return contador
 
 
@@ -114,7 +139,7 @@ def borrar_gastos(gastos):
         del gastos[id_elegido]
         os.system("clear")
         print(f"El gasto con ID: {id_elegido} fue eliminado")
-        time.sleep(3)
+        time.sleep(2)
 
 # Programa.
 
@@ -130,6 +155,7 @@ while True:
         break
     elif eleccion_menu == "1. Ver Gastos.":
         ver_gastos(gastos)
+        print(ver_gastos_categorias(gastos))
         questionary.press_any_key_to_continue("Presione cualquier tecla para volver al menú principal").ask()
     elif eleccion_menu == "2. Registrar Gasto.":
         contador_id = pantalla_registrar(contador_id)
