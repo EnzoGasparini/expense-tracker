@@ -7,6 +7,7 @@ import questionary
 from questionary import Style, Choice
 import string
 import os
+import time
 
 estilo_menu = Style([("selected", "noreverse"), ("highlighted", "reverse")])
 
@@ -60,6 +61,7 @@ def ver_gastos(lista_gastos):  # Función de ver gastos
 def borrar_gastos(gastos):
     if gastos == {}:
         print("No hay gastos")
+        questionary.press_any_key_to_continue("Presione cualquier tecla para volver al menú principal").ask()
         return
 
     lista_borrar = []
@@ -82,7 +84,9 @@ def borrar_gastos(gastos):
                                                default=False, ).ask()
     if eliminar_transaccion:
         del gastos[id_elegido]
+        os.system("clear")
         print(f"El gasto con ID: {id_elegido} fue eliminado")
+        time.sleep(3)
 
 
 while True:
@@ -115,8 +119,9 @@ while True:
                                                    default=False, ).ask()
         if agregar_gasto_ticket:
             contador_id = registro_gastos(monto_de_gasto, cat_elegida, detalle_de_gasto, contador_id)
-            print("Gasto registrado")
-            questionary.press_any_key_to_continue("Presione cualquier tecla para volver al menú principal").ask()
+            os.system("clear")
+            print("Gasto registrado correctamente")
+            time.sleep(3)
     elif eleccion_menu == "3. Borrar Gasto.":
          borrar_gastos(gastos)
 
