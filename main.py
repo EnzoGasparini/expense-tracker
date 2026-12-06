@@ -1,28 +1,25 @@
 # Main Expense Tracker.
 import random
 from datetime import date
+from random import choice
+
 import questionary
 from questionary import Style
 import string
 
-
 estilo_menu = Style([("selected", "noreverse"), ("highlighted", "reverse")])
+
+# Listas y variables
+hoy = date.today().strftime("%d/%m/%y")
+gastos = {"AB2": ['06/12/26', 1231231, 'Mercado', 'asdas']}
+categorias = ["Sin Especificar", "Mercado", "Salud", "Deporte", "Entretenimiento",
+              "Otros"]  # Que "Sin especificar" sea default depende de que este primero en la lista.
+contador_id = 0  # Contador autoincrement para el ID
+menu = ["1. Ver Gastos.", "2. Registrar Gasto.", "3. Borrar Gasto.", "4. Salir."]
 
 
 # Functions
-
-def main():  # Menu general
-    print("1. Ver Gastos.")
-    print("2. Registrar Gasto.")
-    print("3. Borrar Gasto.")
-    print("4. Salir")
-
-
-hoy = date.today().strftime("%d/%m/%y")
-gastos = {"01": ["05/12/26", 17500, "Salud", "Coca cola"], "02": ["05/12/26", 22000, "Electronica", "Coca cola"]}
-categorias = ["Sin Especificar", "Mercado", "Salud", "Deporte", "Entretenimiento", "Otros"] #Que "Sin especificar" sea default depende de que este primero en la lista.
-contador_id = 0         #Contador autoincrement para el ID
-
+# Funcion Seleccion de categorias con questionary
 def menu_categorias(lista_categorias):
     cat_elegida = questionary.select(
         "Seleccione una categoria para continuar",
@@ -36,37 +33,18 @@ def menu_categorias(lista_categorias):
     return cat_elegida
 
 
-monto_de_gasto = float(questionary.text("Introduce el monto de la gasto: ",
-                                  qmark="",
-                                  erase_when_done=True,
-                                  ).ask())
-print(f"Monto de la gasto: {monto_de_gasto:,.2f}")
-cat_elegida = menu_categorias(categorias)
-detalle_de_gasto = questionary.text("Introduce la detalle de la gasto:",
-                                    qmark="",
-                                    erase_when_done=True,
-                                    ).ask()
-print(f"Detalle de la gasto: {detalle_de_gasto}")
-
-
-
-
-
-def registro_gastos(monto, categoria, detalle,contador ):  # Funcion para registrar un gasto en el diccionario
+# Funcion de registro de gastos
+def registro_gastos(monto, categoria, detalle, contador):  # Funcion para registrar un gasto en el diccionario
     if monto > 0:
         contador += 1
-        id = string.ascii_uppercase[categorias.index(cat_elegida)] + random.choice(string.ascii_uppercase) + str(contador)
+        id = string.ascii_uppercase[categorias.index(categoria)] + random.choice(string.ascii_uppercase) + str(
+            contador)
         fecha = date.today().strftime("%d/%m/%y")
-        gastos[id]= [fecha, monto, categoria, detalle]
-
-registro_gastos(monto_de_gasto,cat_elegida,detalle_de_gasto,contador_id)
-
-print(gastos)
+        gastos[id] = [fecha, monto, categoria, detalle]
+    return contador
 
 
-
-
-
+# Funcion de ver gastos
 def ver_gastos(lista_gastos):  # Funcion de ver gastos
     print("-" * 21, "Tabla de Gastos", "-" * 21)
     print(f"{'ID':<6}{'Fecha':<12}{'Gasto':>10}   {'Categoria':<18}{'Detalle':<20}")
@@ -77,3 +55,37 @@ def ver_gastos(lista_gastos):  # Funcion de ver gastos
         total_gasto += lista_gastos[gasto][1]
     print("-" * 60)
     print(f"{"Total Gastado: $":<0}{total_gasto:>7,}")
+
+def borrar_gastos(gastos):
+    opcion_borrar = questionary.select("Seleccione una opcion",
+                                       choices=gastos,
+                                       qmark="",).ask()
+
+
+while True:
+    eleccion_menu = questionary.select("Seleccione una opción par continuar",
+                                       choices=menu,
+                                       qmark="",
+                                       erase_when_done=True, ).ask()
+    if eleccion_menu == "4. Salir.":
+        break
+    elif eleccion_menu == "1. Ver Gastos.":
+        ver_gastos(gastos)
+    elif eleccion_menu == "2. Registrar Gasto.":
+        monto_de_gasto = int(questionary.text("Introduce el monto de la gasto: ",
+                                                qmark="",
+                                                erase_when_done=True,
+                                                ).ask())
+        print(f"Monto de la gasto: {monto_de_gasto:,.2f}")
+        cat_elegida = menu_categorias(categorias)
+        detalle_de_gasto = questionary.text("Introduce la detalle de la gasto:",
+                                            qmark="",
+                                            erase_when_done=True,
+                                            ).ask()
+        print(f"Detalle de la gasto: {detalle_de_gasto}")
+        contador_id = registro_gastos(monto_de_gasto, cat_elegida, detalle_de_gasto, contador_id)
+    elif eleccion_menu == "3. Borrar Gasto.":
+        if gastos == {}:
+            print("No hay gasto")
+
+
