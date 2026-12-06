@@ -1,7 +1,6 @@
 # Main Expense Tracker.
 import random
 from datetime import date
-from random import choice
 
 import questionary
 from questionary import Style, Choice
@@ -21,6 +20,21 @@ menu = ["1. Ver Gastos.", "2. Registrar Gasto.", "3. Borrar Gasto.", "4. Salir."
 
 
 # Functions
+# 1. Ver gastos
+# Función de ver gastos
+def ver_gastos(lista_gastos):  # Función de ver gastos
+    print("-" * 21, "Tabla de Gastos", "-" * 21)
+    print(f"{'ID':<6}{'Fecha':<12}{'Gasto':>10}   {'Categoría':<18}{'Detalle':<20}")
+    total_gasto = 0
+    for gasto in lista_gastos:
+        print(
+            f"{gasto:<6}{lista_gastos[gasto][0]:<12}{lista_gastos[gasto][1]:>10,}   {lista_gastos[gasto][2]:<18}{lista_gastos[gasto][3]:<20}")
+        total_gasto += lista_gastos[gasto][1]
+    print("-" * 60)
+    print(f"{"Total Gastado: $":<0}{total_gasto:>7,}")
+
+
+# 2. Registrar gasto
 # Función de selección de categorías con questionary
 def menu_categorias(lista_categorias):
     cat_elegida = questionary.select(
@@ -46,18 +60,32 @@ def registro_gastos(monto, categoria, detalle, contador):  # Función para regis
     return contador
 
 
-# Función de ver gastos
-def ver_gastos(lista_gastos):  # Función de ver gastos
-    print("-" * 21, "Tabla de Gastos", "-" * 21)
-    print(f"{'ID':<6}{'Fecha':<12}{'Gasto':>10}   {'Categoría':<18}{'Detalle':<20}")
-    total_gasto = 0
-    for gasto in lista_gastos:
-        print(
-            f"{gasto:<6}{lista_gastos[gasto][0]:<12}{lista_gastos[gasto][1]:>10,}   {lista_gastos[gasto][2]:<18}{lista_gastos[gasto][3]:<20}")
-        total_gasto += lista_gastos[gasto][1]
-    print("-" * 60)
-    print(f"{"Total Gastado: $":<0}{total_gasto:>7,}")
+# Función de la pantalla de registrar: pregunta los datos y llama a registro_gastos
+def pantalla_registrar(contador):
+    monto_de_gasto = int(questionary.text("Introduce el monto del gasto: ",
+                                          qmark="",
+                                          erase_when_done=True,
+                                          ).ask())
+    print(f"Monto del gasto: {monto_de_gasto:,.2f}")
+    cat_elegida = menu_categorias(categorias)
+    detalle_de_gasto = questionary.text("Introduce el detalle del gasto:",
+                                        qmark="",
+                                        erase_when_done=True,
+                                        ).ask()
+    print(f"Detalle del gasto: {detalle_de_gasto}")
+    agregar_gasto_ticket = questionary.confirm("¿Está seguro de que desea agregar este gasto?", qmark="",
+                                               instruction="(Utiliza Y para SÍ y N para NO)", style=estilo_menu,
+                                               default=False, ).ask()
+    if agregar_gasto_ticket:
+        contador = registro_gastos(monto_de_gasto, cat_elegida, detalle_de_gasto, contador)
+        os.system("clear")
+        print("Gasto registrado correctamente")
+        time.sleep(3)
+    return contador
 
+
+# 3. Borrar gasto
+# Función de borrar gastos
 def borrar_gastos(gastos):
     if gastos == {}:
         print("No hay gastos")
@@ -88,6 +116,7 @@ def borrar_gastos(gastos):
         print(f"El gasto con ID: {id_elegido} fue eliminado")
         time.sleep(3)
 
+# Programa.
 
 while True:
     os.system("clear")
@@ -103,28 +132,6 @@ while True:
         ver_gastos(gastos)
         questionary.press_any_key_to_continue("Presione cualquier tecla para volver al menú principal").ask()
     elif eleccion_menu == "2. Registrar Gasto.":
-        monto_de_gasto = int(questionary.text("Introduce el monto del gasto: ",
-                                                qmark="",
-                                                erase_when_done=True,
-                                                ).ask())
-        print(f"Monto del gasto: {monto_de_gasto:,.2f}")
-        cat_elegida = menu_categorias(categorias)
-        detalle_de_gasto = questionary.text("Introduce el detalle del gasto:",
-                                            qmark="",
-                                            erase_when_done=True,
-                                            ).ask()
-        print(f"Detalle del gasto: {detalle_de_gasto}")
-        agregar_gasto_ticket = questionary.confirm("¿Está seguro de que desea agregar este gasto?", qmark="",
-                                                   instruction="(Utiliza Y para SÍ y N para NO)", style=estilo_menu,
-                                                   default=False, ).ask()
-        if agregar_gasto_ticket:
-            contador_id = registro_gastos(monto_de_gasto, cat_elegida, detalle_de_gasto, contador_id)
-            os.system("clear")
-            print("Gasto registrado correctamente")
-            time.sleep(3)
+        contador_id = pantalla_registrar(contador_id)
     elif eleccion_menu == "3. Borrar Gasto.":
-         borrar_gastos(gastos)
-
-
-
-
+        borrar_gastos(gastos)
