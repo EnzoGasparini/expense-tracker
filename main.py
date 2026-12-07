@@ -29,6 +29,7 @@ categorias = ["Sin Especificar", "Mercado", "Salud", "Deporte", "Entretenimiento
               "Otros"]  # Que "Sin especificar" sea default depende de que esté primero en la lista.
 contador_id = 0  # Contador autoincrement para el ID
 menu = ["1. Ver Gastos.", "2. Registrar Gasto.", "3. Borrar Gasto.", "4. Salir."]
+menu_ver_gastos = ["1. Ver gastos.", "2. Ver gasto por categoria.", "3. Ver promedio de gastos","4. Volver al menu principal."]
 
 
 # Functions
@@ -183,10 +184,28 @@ while True:
     if eleccion_menu == "4. Salir.":
         break
     elif eleccion_menu == "1. Ver Gastos.":
-        ver_gastos(gastos)
-        ver_gastos_categorias(gastos)
-        promedio_gasto(gastos)
-        questionary.press_any_key_to_continue("Presione cualquier tecla para volver al menú principal").ask()
+        while True:
+            os.system("clear")
+            eleccion_menu_gastos = questionary.select("Seleccione una opción para continuar",
+                                           choices=menu_ver_gastos,
+                                           qmark="",
+                                           instruction="(Utilizá las flechas)",
+                                           erase_when_done=True,
+                                           style=estilo_menu, ).ask()
+            if eleccion_menu_gastos == "4. Volver al menu principal.":
+                break
+            elif eleccion_menu_gastos == "1. Ver gastos." :
+                ver_gastos(gastos)
+                questionary.press_any_key_to_continue("Presione cualquier tecla para volver al menú principal").ask()
+
+            elif eleccion_menu_gastos == "2. Ver gasto por categoria.":
+                ver_gastos_categorias(gastos)
+                questionary.press_any_key_to_continue("Presione cualquier tecla para volver al menú principal").ask()
+
+            elif eleccion_menu_gastos == "3. Ver promedio de gastos":
+                promedio_gasto(gastos)
+                questionary.press_any_key_to_continue("Presione cualquier tecla para volver al menú principal").ask()
+
     elif eleccion_menu == "2. Registrar Gasto.":
         contador_id = pantalla_registrar(contador_id)
     elif eleccion_menu == "3. Borrar Gasto.":
